@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReplyWise — AI Email Reply Generator</title>
+<style>
+:root{--bg:#f4f7fb;--ink:#17243a;--muted:#68778d;--blue:#315efb;--line:#e2e8f0;--card:#fff;--green:#12805c}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+header{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,22px)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.5px}.logo{width:35px;height:35px;border-radius:11px;background:linear-gradient(135deg,#315efb,#7c5cff);color:white;display:grid;place-items:center;font-size:18px}
+.badge{font-size:12px;background:#edf2ff;color:#315efb;padding:7px 11px;border-radius:20px;font-weight:700}
+main{max-width:1080px;margin:44px auto;padding:0 22px}.hero{text-align:center;margin-bottom:30px}.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.8px;margin:10px 0}.hero p{color:var(--muted);margin:0 auto;max-width:600px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 8px 30px #1d35570a}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}.panel h2{font-size:17px;margin:0}.hint{font-size:12px;color:var(--muted)}
+textarea{width:100%;min-height:260px;resize:vertical;border:1px solid #dce3ed;border-radius:12px;padding:16px;font:14px/1.65 inherit;color:var(--ink);outline:none;background:#fbfcfe}textarea:focus{border-color:#7895ff;box-shadow:0 0 0 3px #315efb16}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:13px}.primary{background:var(--blue);color:#fff;flex:1}.primary:hover{background:#244ce0}.secondary{background:#eef2f8;color:#33445c}.clear{background:#fff;border:1px solid var(--line);color:#64748b}
+.output{min-height:260px;border:1px solid #dce3ed;border-radius:12px;padding:16px;background:#fbfcfe;white-space:pre-wrap;font-size:14px;line-height:1.7;color:#26364e}.placeholder{color:#9aa7b8}
+.meta{display:flex;align-items:center;gap:8px;margin:0 0 12px}.dot{height:8px;width:8px;border-radius:50%;background:#aab5c4}.category{font-size:12px;font-weight:800;color:var(--green);background:#e9f8f1;padding:6px 10px;border-radius:20px}
+.tone-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:var(--muted)}select{border:1px solid var(--line);border-radius:8px;padding:8px;background:white;color:var(--ink)}
+.examples{margin-top:22px}.examples h3{font-size:13px;margin:0 0 10px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 12px;color:#53647a;font-size:12px;cursor:pointer}.chip:hover{border-color:#9eb1ff;color:var(--blue)}
+.notice{margin-top:20px;color:#718096;font-size:12px;line-height:1.5;text-align:center}.footer{text-align:center;color:#9aa5b4;font-size:12px;margin:32px 0 20px}
+@media(max-width:760px){main{margin:30px auto}.grid{grid-template-columns:1fr}.panel{padding:18px}textarea,.output{min-height:210px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">✉</div>ReplyWise</div><div class="badge">STUDENT MINI PROJECT</div></header>
+<main>
+<section class="hero"><div class="eyebrow">Write smarter, reply faster</div><h1>AI Email Reply Generator</h1><p>Paste an email and get a clear, polite reply draft in seconds. Review it, make it yours, then copy it.</p></section>
+<section class="grid">
+<div class="panel">
+<div class="panel-head"><h2>Incoming email</h2><span class="hint" id="count">0 characters</span></div>
+<textarea id="email" placeholder="Paste or type the email you received here..."></textarea>
+<div class="tone-row"><label for="tone">Reply tone</label><select id="tone"><option value="formal">Professional</option><option value="friendly">Friendly</option><option value="concise">Short & concise</option></select></div>
+<div class="controls"><button class="btn primary" id="generate">✦ Generate reply</button><button class="btn clear" id="clear">Clear</button></div>
+<div class="examples"><h3>Try a sample email</h3><div class="chips">
+<button class="chip" data-text="Hello, can we schedule a meeting to discuss the project?">Meeting request</button>
+<button class="chip" data-text="Could you please send me the assignment details?">Ask for details</button>
+<button class="chip" data-text="I am facing a problem with the student portal.">Report a problem</button>
+<button class="chip" data-text="I need leave tomorrow due to a personal reason.">Leave request</button>
+<button class="chip" data-text="Thank you for your help and support.">Thank you</button>
+</div></div>
+</div>
+<div class="panel">
+<div class="panel-head"><h2>Suggested reply</h2><span class="hint">Editable draft</span></div>
+<div class="meta"><span class="dot" id="dot"></span><span class="hint" id="status">Waiting for an email</span><span class="category" id="category" hidden>General</span></div>
+<div class="output" id="output"><span class="placeholder">Your generated reply will appear here...</span></div>
+<div class="controls"><button class="btn primary" id="copy">Copy reply</button><button class="btn secondary" id="regen">Regenerate</button></div>
+</div>
+</section>
+<p class="notice">Privacy note: this demo works in your browser. It does not connect to an inbox or send emails. Always check names, dates and facts before sending a reply.</p>
+<div class="footer">ReplyWise · Python-inspired rule-based demo · Mini Project</div>
+</main>
+<script>
+const email=document.getElementById('email'), output=document.getElementById('output');
+const count=document.getElementById('count'), category=document.getElementById('category'), statusEl=document.getElementById('status');
+let lastText='';
+email.addEventListener('input',()=>count.textContent=email.value.length+' characters');
+const rules=[
+ {name:'Meeting',words:['meeting','schedule','appointment','discuss'],formal:'Thank you for your message. I have received your meeting request. Please share your preferred date and time so that it can be confirmed.',friendly:'Thanks for reaching out about the meeting! Let me know which date and time work best for you, and we can confirm it.',concise:'Thank you. Please share your preferred meeting date and time.'},
+ {name:'Information request',words:['details','information','please explain','could you tell','clarification'],formal:'Thank you for contacting me. I will review your request and provide the required information. Please let me know if you need any specific details.',friendly:'Thanks for your message! I’ll check the details and get back to you. Let me know if there is anything specific you would like to know.',concise:'Thank you. I’ll review this and share the requested details.'},
+ {name:'Complaint / issue',words:['problem','issue','not working','complaint','difficulty'],formal:'Thank you for informing me about the issue. I understand your concern. I will review the matter and follow up with an update.',friendly:'Thanks for letting me know. Sorry you’re facing this issue. I’ll look into it and share an update as soon as I can.',concise:'Thank you for reporting this. I’ll review the issue and update you.'},
+ {name:'Leave request',words:['leave','absent','sick','permission'],formal:'Thank you for informing me. I have received your leave request. Please share the dates and any required details for review.',friendly:'Thanks for letting me know. Please send the dates and any details needed so the request can be reviewed.',concise:'Your leave request is received. Please share the dates for review.'},
+ {name:'Thank you',words:['thank you','thanks','appreciate'],formal:'You are welcome. I am glad I could help. Please feel free to contact me if you need anything else.',friendly:'You’re very welcome! Glad I could help. Feel free to reach out whenever you need anything.',concise:'You’re welcome. Happy to help.'}
+];
+function detect(text){const t=text.toLowerCase();for(const r of rules){if(r.words.some(w=>t.includes(w)))return r;}return null;}
+function makeReply(text){const found=detect(text), tone=document.getElementById('tone').value;let body;
+ if(found) body=found[tone]; else body=({formal:'Thank you for your email. I have received your message. Could you please provide a little more detail about your request?',friendly:'Thanks for your message! Could you share a little more detail about what you need help with?',concise:'Thank you for your email. Could you please clarify your request?'})[tone];
+ const greeting=tone==='concise'?'Hello,':'Hello,';
+ return {name:found?found.name:'General',text:greeting+'\\n\\n'+body+'\\n\\n'+(tone==='friendly'?'Best,':'Regards,')+'\\n[Your Name]'};
+}
+function generate(){const text=email.value.trim();if(!text){alert('Please enter an email message first.');email.focus();return;}lastText=text;const result=makeReply(text);output.textContent=result.text;category.textContent=result.name;category.hidden=false;statusEl.textContent='Draft generated';document.getElementById('dot').style.background='#16a36e';}
+document.getElementById('generate').addEventListener('click',generate);
+document.getElementById('regen').addEventListener('click',()=>{if(lastText){generate();}else{alert('Enter an email and generate a reply first.');}});
+document.getElementById('clear').addEventListener('click',()=>{email.value='';output.innerHTML='<span class="placeholder">Your generated reply will appear here...</span>';count.textContent='0 characters';category.hidden=true;statusEl.textContent='Waiting for an email';document.getElementById('dot').style.background='#aab5c4';lastText='';});
+document.getElementById('copy').addEventListener('click',async()=>{if(!output.textContent.trim()||output.querySelector('.placeholder')){alert('Generate a reply first.');return;}try{await navigator.clipboard.writeText(output.textContent);document.getElementById('copy').textContent='Copied ✓';setTimeout(()=>document.getElementById('copy').textContent='Copy reply',1400);}catch(e){alert('Copy is not available in this browser. Select and copy the reply manually.');}});
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{email.value=b.dataset.text;count.textContent=email.value.length+' characters';email.focus();}));
+document.getElementById('tone').addEventListener('change',()=>{if(lastText)generate();});
+</script>
+</body>
+</html>
